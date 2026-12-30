@@ -1,0 +1,58 @@
+#pragma once
+// ─────────────────────────────────────────────────────────────────────────────
+// KhetSense ESP32 configuration — copy this file to `config.h` and edit it.
+// `config.h` is git-ignored so Wi-Fi credentials stay on your machine.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── Wi-Fi (2.4 GHz network — the ESP32 cannot see 5 GHz-only SSIDs) ─────────
+static const char *WIFI_SSID = "your-wifi-name";
+static const char *WIFI_PASSWORD = "your-wifi-password";
+
+// ── Backend (laptop's LAN IP + port, no trailing slash) ─────────────────────
+// Find the laptop IP with `hostname -I` (Linux) or `ipconfig` (Windows).
+static const char *SERVER_URL = "http://192.168.1.50:8000";
+static const char *DEVICE_TOKEN = "local-device-token"; // must match DEVICE_TOKEN in backend .env
+static const char *DEVICE_SOURCE = "esp32";
+
+// ── Pins (ESP32 DevKit v1 layout) ───────────────────────────────────────────
+constexpr int PIN_SOIL_ADC = 34;        // soil sensor AOUT → GPIO34 (ADC1_CH6, input-only)
+constexpr int PIN_DHT = 4;              // DHT22 DATA → GPIO4 (10 kΩ pull-up to 3V3)
+constexpr int PIN_ULTRASONIC_TRIG = 5;  // HC-SR04 TRIG → GPIO5
+constexpr int PIN_ULTRASONIC_ECHO = 18; // HC-SR04 ECHO → 1 kΩ / 2 kΩ divider → GPIO18
+constexpr int PIN_RELAY = 26;           // relay module IN → GPIO26
+constexpr bool RELAY_ACTIVE_LOW = true; // most relay modules: LOW = relay energised
+
+constexpr int RELAY_ON_LEVEL = RELAY_ACTIVE_LOW ? LOW : HIGH;
+constexpr int RELAY_OFF_LEVEL = RELAY_ACTIVE_LOW ? HIGH : LOW;
+
+// ── Timing ──────────────────────────────────────────────────────────────────
+constexpr uint32_t DEFAULT_POLL_SECONDS = 5; // backend may override via poll_seconds (clamped 1–60 s)
+constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 4000;
+constexpr uint32_t HTTP_TIMEOUT_MS = 4000;
+constexpr uint8_t MAX_FAILURES_BEFORE_STOP = 3; // consecutive telemetry failures → pump OFF
+
+// ── Local dry-run safety (mirrors the backend: lock < 15 %, clear >= 20 %) ──
+constexpr float TANK_LOCKOUT_PERCENT = 15.0f;
+constexpr float TANK_CLEAR_PERCENT = 20.0f;
+// Backup cut-off only. The backend enforces MAX_PUMP_SECONDS (120 s); this catches a
+// stuck "pump_on" command if the backend or JSON parsing misbehaves.
+constexpr uint32_t LOCAL_MAX_PUMP_MS = 130000UL;
+
+// ── Soil moisture calibration (raw 12-bit ADC, 0–4095) ──────────────────────
+// Calibrate: read the raw value with the probe in dry air → SOIL_ADC_DRY,
+// then in a cup of water → SOIL_ADC_WET. Typical capacitive v1.2 values are
+// ~3200 (dry) and ~1400 (wet). Lower raw value = wetter.
+constexpr float SOIL_ADC_DRY = 3200.0f;
+constexpr float SOIL_ADC_WET = 1400.0f;
+constexpr uint8_t SOIL_SAMPLE_COUNT = 9;  // median filter
+constexpr float SOIL_EMA_ALPHA = 0.35f;   // smoothing: new reading weight (0–1)
+
+// ── Tank geometry (HC-SR04 mounted at the top of the tank, pointing down) ───
+// Measure in cm: distance from the sensor face to the tank bottom (empty) and to
+// the water surface when the tank is at 100 % (full).
+constexpr float TANK_EMPTY_DISTANCE_CM = 40.0f;
+constexpr float TANK_FULL_DISTANCE_CM = 6.0f;
+constexpr float TANK_MIN_DISTANCE_CM = 2.0f;     // valid ping window
+constexpr float TANK_MAX_DISTANCE_CM = 400.0f;
+constexpr uint8_t TANK_SAMPLE_COUNT = 3;         // median of up to 3 pings
+constexpr unsigned long ULTRASONIC_TIMEOUT_US = 30000UL; // pulseIn timeout (≈ 5 m round trip)

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Local data / secrets
+backend/data/
+data/
+.env
+backend/.env
+firmware/khetsense_esp32/config.h
+
+# Generated at runtime by start-demo.sh
+backend/app/static/khetsense-ca.crt
+
+# Node
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+*.swp
