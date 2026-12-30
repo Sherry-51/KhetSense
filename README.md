@@ -16,6 +16,8 @@ Wi-Fi opens `http://<laptop-ip>:8000/`.
   <img src="docs/screenshots/dashboard-mobile.png" alt="Mobile dashboard" width="300" />
 </p>
 
+🎥 **[Watch the demo video](demo-video.mp4)**
+
 ## Quick start
 
 **Prerequisites:** [`uv`](https://docs.astral.sh/uv/) (installs Python deps; Python ≥ 3.11),
